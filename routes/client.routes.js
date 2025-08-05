@@ -8,8 +8,21 @@ const {
   updateClient,
   deleteClient,
 } = require("../controllers/client.controller");
+const {
+  validateCreateClient,
+  handleValidationErrors,
+} = require("../middleware/validation.middleware");
 
-router.route("/").get(protect, getClients).post(protect, admin, createClient); // Only admins can create clients
+router
+  .route("/")
+  .get(protect, getClients)
+  .post(
+    protect,
+    admin,
+    validateCreateClient,
+    handleValidationErrors,
+    createClient
+  ); // Only admins can create clients
 
 router
   .route("/:id")

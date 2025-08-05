@@ -9,8 +9,21 @@ const {
   deleteProject,
   getProjectsByClient,
 } = require("../controllers/project.controller");
+const {
+  validateCreateProject,
+  handleValidationErrors,
+} = require("../middleware/validation.middleware");
 
-router.route("/").get(protect, getProjects).post(protect, admin, createProject);
+router
+  .route("/")
+  .get(protect, getProjects)
+  .post(
+    protect,
+    admin,
+    validateCreateProject,
+    handleValidationErrors,
+    createProject
+  );
 
 router.route("/client/:clientId").get(protect, getProjectsByClient);
 

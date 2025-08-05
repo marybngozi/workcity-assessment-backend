@@ -4,6 +4,7 @@ const connectDB = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
 const clientRoutes = require("./routes/client.routes");
 const projectRoutes = require("./routes/project.routes");
+const { notFound, errorHandler } = require("./middleware/error.middleware");
 
 // Load environment variables from .env file
 dotenv.config();
@@ -17,14 +18,17 @@ const app = express();
 app.use(express.json());
 
 // Routes
+app.get("/", (req, res) => {
+  // Basic route for the home page
+  res.send("API is running...");
+});
 app.use("/api/auth", authRoutes);
 app.use("/api/clients", clientRoutes);
 app.use("/api/projects", projectRoutes);
 
-// Basic route for the home page
-app.get("/", (req, res) => {
-  res.send("API is running...");
-});
+// Error Handling Middleware
+app.use(notFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
