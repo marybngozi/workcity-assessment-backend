@@ -1,0 +1,24 @@
+const mongoose = require("mongoose");
+
+const clientSchema = mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    contactEmail: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    // We can add more fields as needed
+  },
+  {
+    timestamps: true,
+  }
+);
+
+const Client = mongoose.model("Client", clientSchema);
+
+module.exports = Client;
