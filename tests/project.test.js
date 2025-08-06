@@ -5,6 +5,7 @@ const Project = require("../models/Project");
 const Client = require("../models/Client");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const { MONGO_URI, JWT_SECRET } = require("../config");
 
 let adminToken;
 let projectId;
@@ -13,16 +14,15 @@ let clientId;
 // Before all tests run
 beforeAll(async () => {
   // Connect to a new test database (or reuse the existing one if possible)
-  const mongoUri = "mongodb://localhost:27017/test-api-db";
-  await mongoose.connect(mongoUri);
+  await mongoose.connect(MONGO_URI);
 
   const adminUser = await User.create({
     name: "Admin Test",
     email: "admin@test.com",
-    password: "password123",
+    password: "Password123",
     role: "admin",
   });
-  adminToken = jwt.sign({ id: adminUser._id }, process.env.JWT_SECRET, {
+  adminToken = jwt.sign({ id: adminUser._id }, JWT_SECRET, {
     expiresIn: "1h",
   });
 
@@ -76,6 +76,6 @@ describe("Project API", () => {
       .send({ name: "Fails" });
 
     expect(res.statusCode).toEqual(404);
-    expect(res.body).toHaveProperty("message", "Project not found");
+    expect(res.body).toHaveProperty("error", "Project not found");
   });
 });

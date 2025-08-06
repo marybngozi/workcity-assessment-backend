@@ -1,16 +1,8 @@
 const express = require("express");
-const dotenv = require("dotenv");
-const connectDB = require("./config/db");
 const authRoutes = require("./routes/auth.routes");
 const clientRoutes = require("./routes/client.routes");
 const projectRoutes = require("./routes/project.routes");
 const { notFound, errorHandler } = require("./middleware/error.middleware");
-
-// Load environment variables from .env file
-dotenv.config();
-
-// Connect to MongoDB
-connectDB();
 
 const app = express();
 
@@ -30,8 +22,4 @@ app.use("/api/projects", projectRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+module.exports = app; // Export the app for testing purposes

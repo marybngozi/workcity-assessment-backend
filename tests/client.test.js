@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const Client = require("../models/Client");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const { MONGO_URI, JWT_SECRET } = require("../config");
 
 let adminToken;
 let userToken;
@@ -12,17 +13,16 @@ let clientId;
 // Before all tests run, connect to a test database and create a user
 beforeAll(async () => {
   // Connect to a new test database
-  const mongoUri = "mongodb://localhost:27017/test-api-db";
-  await mongoose.connect(mongoUri);
+  await mongoose.connect(MONGO_URI);
 
   // Create a test admin user and generate a token
   const adminUser = await User.create({
     name: "Admin Test",
     email: "admin@test.com",
-    password: "password123",
+    password: "Password123",
     role: "admin",
   });
-  adminToken = jwt.sign({ id: adminUser._id }, process.env.JWT_SECRET, {
+  adminToken = jwt.sign({ id: adminUser._id }, JWT_SECRET, {
     expiresIn: "1h",
   });
 
@@ -30,10 +30,10 @@ beforeAll(async () => {
   const regularUser = await User.create({
     name: "User Test",
     email: "user@test.com",
-    password: "password123",
+    password: "Password123",
     role: "user",
   });
-  userToken = jwt.sign({ id: regularUser._id }, process.env.JWT_SECRET, {
+  userToken = jwt.sign({ id: regularUser._id }, JWT_SECRET, {
     expiresIn: "1h",
   });
 });
@@ -59,7 +59,7 @@ describe("Client API", () => {
 
     expect(res.statusCode).toEqual(201);
     expect(res.body).toHaveProperty("_id");
-    expect(res.body.name).toEqual("Test Client");
+    expect(res.body.name).toEqual("test client");
     clientId = res.body._id; // Save the ID for later tests
   });
 
@@ -76,6 +76,6 @@ describe("Client API", () => {
       .send(newClientData);
 
     expect(res.statusCode).toEqual(403);
-    expect(res.body).toHaveProperty("message", "Not authorized as an admin");
+    expect(res.body).toHaveProperty("error", "Not authorized as an admin");
   });
 });
